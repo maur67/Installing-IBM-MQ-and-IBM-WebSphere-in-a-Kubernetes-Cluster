@@ -1,0 +1,27 @@
+# syntax=docker/dockerfile:1.6
+FROM registry.access.redhat.com/ubi9/ubi-minimal AS mq-arm64
+USER root
+RUN microdnf install -y --nodocs tar gzip findutils bash procps shadow-utils which \
+    && groupadd --system --gid 1000 mqm \
+    && useradd --system --uid 1000 --gid mqm --home-dir /var/mqm mqm \
+    && mkdir -p /opt/mqm /var/mqm /tmp/mq-download /tmp/mq-unpack
+COPY 10.0.0.0-IBM-MQ-Advanced-for-Developers-Non-Install-LinuxARM64.tar.gz /tmp/mq-download/
+RUN tar -xzf /tmp/mq-download/10.0.0.0-IBM-MQ-Advanced-for-Developers-Non-Install-LinuxARM64.tar.gz -C /tmp/mq-unpack \
+    && CRT_BIN=$(find /tmp/mq-unpack -path "*/bin/crtmqdir" -type f | head -n 1) \
+    && test -n "$CRT_BIN" -a -x "$CRT_BIN" \
+    && MQ_SRC_DIR=$(dirname "$(dirname "$CRT_BIN")") \
+    && cp -a "$MQ_SRC_DIR"/. /opt/mqm/ \
+    && rm -rf /tmp/mq-download /tmp/mq-unpack \
+    && test -x /opt/mqm/bin/crtmqdir \
+    && if [ -x /opt/mqm/bin/crtmqinst ]; then /opt/mqm/bin/crtmqinst -d /opt/mqm -n Inst1 || true; fi \
+    && /opt/mqm/bin/crtmqdir -a -f \
+    && if [ -x /opt/mqm/bin/mqlicense ]; then /opt/mqm/bin/mqlicense -text_only -accept; fi \
+    && chown -R mqm:mqm /opt/mqm /var/mqm \
+    && microdnf clean all \
+    && rm -rf /var/cache/dnf /var/cache/yum
+USER mqm
+WORKDIR /var/mqm
+ENV LICENSE="accept" \
+    MQLICENSE="accept" \
+    PATH="/opt/mqm/bin:/opt/mqm/samp/bin:${PATH}"
+EXPOSE 1414 9443

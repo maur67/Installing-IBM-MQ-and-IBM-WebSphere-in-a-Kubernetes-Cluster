@@ -1,0 +1,29 @@
+# syntax=docker/dockerfile:1.6
+FROM icr.io/appcafe/websphere-liberty:full-java17-openj9-ubi-minimal AS builder
+USER root
+RUN microdnf install -y --nodocs tar gzip findutils \
+    && mkdir -p /tmp/mq-dl /tmp/wmq-stage /tmp/dropins-stage
+COPY 10.0.0.0-IBM-MQ-Advanced-for-Developers-Non-Install-LinuxARM64.tar.gz /tmp/mq-dl/
+RUN cd /tmp/mq-dl \
+    && tar -xzf 10.0.0.0-IBM-MQ-Advanced-for-Developers-Non-Install-LinuxARM64.tar.gz \
+    && RAR_SRC=$(find /tmp/mq-dl -name "wmq.jakarta.jmsra.rar" -type f | head -n 1) \
+    && EAR_SRC=$(find /tmp/mq-dl -name "wmq.jakarta.jmsra.ivt.ear" -type f | head -n 1) \
+    && test -n "$RAR_SRC" -a -s "$RAR_SRC" \
+    && test -n "$EAR_SRC" -a -s "$EAR_SRC" \
+    && cp "$RAR_SRC" /tmp/wmq-stage/wmq.jakarta.jmsra.rar \
+    && cp "$EAR_SRC" /tmp/dropins-stage/wmq.jakarta.jmsra.ivt.ear \
+    && rm -rf /tmp/mq-dl \
+    && microdnf clean all \
+    && rm -rf /var/cache/dnf /var/cache/yum /tmp/dnf*
+
+FROM icr.io/appcafe/websphere-liberty:full-java17-openj9-ubi-minimal AS runtime
+USER root
+RUN mkdir -p /opt/ibm/wmq /config/dropins /config-override \
+    && chown -R 1001:0 /opt/ibm/wmq /config /config-override
+RUN features.sh
+COPY --from=builder --chown=1001:0 /tmp/wmq-stage/wmq.jakarta.jmsra.rar /opt/ibm/wmq/wmq.jakarta.jmsra.rar
+COPY --from=builder --chown=1001:0 /tmp/dropins-stage/wmq.jakarta.jmsra.ivt.ear /config/dropins/wmq.jakarta.jmsra.ivt.ear
+RUN configure.sh && rm -rf /output/workarea /tmp/*
+USER 1001
+CMD ["/opt/ibm/wlp/bin/server", "run", "defaultServer"]
+EXPOSE 9080 9443
