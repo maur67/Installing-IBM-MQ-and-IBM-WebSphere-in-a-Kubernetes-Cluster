@@ -1,0 +1,31 @@
+# IBM MQ & Jakarta EE / Liberty archives and packages
+*.tar.gz
+*.tgz
+*.rar
+*.ear
+*.war
+*.jar
+
+# Host dropins directory and local runtime artifacts
+dropins-host/
+*.log
+/tmp/
+
+# Secrets, keys, credentials, and environment files
+*.env
+*.key
+*.pem
+*.crt
+*.p12
+*.jks
+*credentials*
+*secret*
+
+# OS, editor, and temporary files
+.DS_Store
+Thumbs.db
+*~
+*.swp
+*.swo
+.vscode/
+.idea/
