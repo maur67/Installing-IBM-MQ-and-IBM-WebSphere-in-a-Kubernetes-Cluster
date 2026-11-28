@@ -36,7 +36,7 @@
 
 ## Description
 
-This document defines the reference architecture and end-to-end operational procedures for containerized provisioning of **IBM MQ 10.0.0.0** (Non-Install ARM64) and **IBM WebSphere Liberty** (Java 17 OpenJ9 on `ubi-minimal`) on Kubernetes clusters (Minikube) using the `linux/arm64` architecture. The configuration is modularized across six YAML manifests (`namespace-services.yaml`, `storage.yaml`, `config-secrets.yaml`, `network-policies.yaml`, `rbac.yaml`, and `workloads.yaml`) in the `middleware-test` namespace, including NetworkPolicy segmentation, RBAC identity, health probes (`startupProbe`, `readinessProbe`, `livenessProbe`), and diagnostic verification playbooks.
+This document defines the reference architecture and end-to-end operational procedures for containerized provisioning of **IBM MQ 10.0.0.0** (Non-Install ARM64) and **IBM WebSphere Liberty** (Java 17 OpenJ9 on `ubi-minimal`) on Kubernetes clusters (Minikube) using the `linux/arm64` architecture. The configuration is modularized across seven YAML manifests (`namespace-services.yaml`, `storage.yaml`, `services.yaml`,`config-secrets.yaml`, `network-policies.yaml`, `rbac.yaml`, and `workloads.yaml`) in the `middleware-test` namespace, including NetworkPolicy segmentation, RBAC identity, health probes (`startupProbe`, `readinessProbe`, `livenessProbe`), and diagnostic verification playbooks.
 
 ### Official Technology References
 * **IBM MQ 10.0.0.0 Documentation:** https://www.ibm.com/docs/en/ibm-mq/10.0
