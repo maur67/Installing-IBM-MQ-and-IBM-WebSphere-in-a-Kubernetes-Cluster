@@ -27,7 +27,7 @@
 6. [Diagnostics, Logs, MQ/Liberty Status Verification, and Test Suite](#6-diagnostics-logs-mqliberty-status-verification-and-test-suite)
    * [A. Log Collection, `server.xml` Inspection, and RBAC/NetworkPolicy Verification](#a-log-collection-serverxml-inspection-and-rbacnetworkpolicy-verification)
    * [B. Operational Verification Suite and Real Diagnostic Output](#b-operational-verification-suite-and-real-diagnostic-output)
-7. [Software Licenses, Legal Disclaimer, and GitHub Repository Guidelines](#7-software-licenses-legal-disclaimer-and-github-repository-guidelines)
+7. [Software Licenses, Legal Disclaimer](#7-software-licenses-legal-disclaimer)
    * [A. Third-Party Software & Component Licenses](#a-third-party-software--component-licenses)
    * [B. Legal Disclaimer ("AS IS" & Non-Production Warning)](#b-legal-disclaimer-as-is--non-production-warning)
    * [C. GitHub Repository Publishing Requirements & Open-Source License](#c-github-repository-publishing-requirements--open-source-license)
@@ -975,7 +975,7 @@ Closing connection...                            [OK]
 
 ---
 
-## 7. Software Licenses, Legal Disclaimer, and GitHub Repository Guidelines
+## 7. Software Licenses, Legal Disclaimer
 
 ### A. Third-Party Software & Component Licenses
 
