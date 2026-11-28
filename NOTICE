@@ -1,0 +1,5 @@
+No Redistribution of Proprietary Binaries: Do not commit IBM proprietary archives (10.0.0.0-IBM-MQ-Advanced-for-Developers-Non-Install-LinuxARM64.tar.gz, wmq.jakarta.jmsra.rar, or wmq.jakarta.jmsra.ivt.ear) or sensitive credentials to GitHub. Ensure they are listed in .gitignore and downloaded directly from official IBM repositories during build time.
+
+Trademarks: IBM, IBM MQ, WebSphere, and OpenJ9 are trademarks or registered trademarks of International Business Machines Corporation. Red Hat and UBI are trademarks of Red Hat, Inc. Kubernetes is a registered trademark of The Linux Foundation. Raspberry Pi is a trademark of Raspberry Pi Ltd. All other trademarks are the property of their respective owners.
+
+Author & Contributions: Authored by Maurizio Delle Fratte (November 2026). Issues and Pull Requests for improvements, multi-arch enhancements, or security hardening are welcome via GitHub.
