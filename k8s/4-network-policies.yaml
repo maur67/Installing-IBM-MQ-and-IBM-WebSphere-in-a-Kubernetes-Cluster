@@ -1,0 +1,86 @@
+# 1. Baseline default-deny per ingress ed egress nel namespace middleware-test
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: netpol-default-deny-middleware-test
+  namespace: middleware-test
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+    - Egress
+---
+# 2. Policy sul Deployment liberty-mq-ivt
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: netpol-liberty-mq-ivt
+  namespace: middleware-test
+spec:
+  podSelector:
+    matchLabels:
+      app: liberty-mq-ivt
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 9080
+        - protocol: TCP
+          port: 9443
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app: ibm-mq
+      ports:
+        - protocol: TCP
+          port: 1414
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53
+---
+# 3. Policy sul Deployment ibm-mq
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: netpol-ibm-mq
+  namespace: middleware-test
+spec:
+  podSelector:
+    matchLabels:
+      app: ibm-mq
+  policyTypes:
+    - Ingress
+    - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: liberty-mq-ivt
+      ports:
+        - protocol: TCP
+          port: 1414
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53

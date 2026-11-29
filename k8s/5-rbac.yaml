@@ -1,0 +1,68 @@
+# 1. ServiceAccount dedicato ai workload nel namespace middleware-test
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: middleware-workload-sa
+  namespace: middleware-test
+  labels:
+    app.kubernetes.io/part-of: ibm-mq-websphere-ivt
+automountServiceAccountToken: true
+---
+# 2. Role con permessi completi sulle risorse del namespace middleware-test
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: middleware-workload-role
+  namespace: middleware-test
+rules:
+  - apiGroups: [""]
+    resources: ["configmaps", "secrets", "pods", "pods/log", "pods/exec", "services", "endpoints", "persistentvolumeclaims", "events"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["apps"]
+    resources: ["deployments", "replicasets"]
+    verbs: ["get", "list", "watch", "create", "update", "patch", "delete"]
+  - apiGroups: ["networking.k8s.io"]
+    resources: ["networkpolicies"]
+    verbs: ["get", "list", "watch"]
+---
+# 3. RoleBinding nel namespace middleware-test
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: middleware-workload-rolebinding
+  namespace: middleware-test
+subjects:
+  - kind: ServiceAccount
+    name: middleware-workload-sa
+    namespace: middleware-test
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: middleware-workload-role
+---
+# 4. ClusterRole di lettura/osservazione risorse cluster-wide
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: middleware-cluster-reader-role
+rules:
+  - apiGroups: [""]
+    resources: ["nodes", "persistentvolumes", "namespaces"]
+    verbs: ["get", "list", "watch"]
+  - apiGroups: ["storage.k8s.io"]
+    resources: ["storageclasses"]
+    verbs: ["get", "list", "watch"]
+---
+# 5. ClusterRoleBinding per middleware-workload-sa
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: middleware-cluster-reader-binding
+subjects:
+  - kind: ServiceAccount
+    name: middleware-workload-sa
+    namespace: middleware-test
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: middleware-cluster-reader-role

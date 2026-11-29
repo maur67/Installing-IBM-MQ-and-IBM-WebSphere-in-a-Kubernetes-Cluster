@@ -1,0 +1,42 @@
+# 1. StorageClass locale manuale per nodi ARM64
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: manual-local-arm64
+provisioner: kubernetes.io/no-provisioner
+volumeBindingMode: WaitForFirstConsumer
+reclaimPolicy: Retain
+---
+# 2. PersistentVolume su hostPath montato da Minikube
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: liberty-dropins-pv
+  labels:
+    app.kubernetes.io/part-of: ibm-mq-websphere-ivt
+spec:
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  storageClassName: manual-local-arm64
+  hostPath:
+    path: /mnt/raspberry-dropins
+    type: DirectoryOrCreate
+---
+# 3. PersistentVolumeClaim montato su /config/dropins del Pod Liberty
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: liberty-dropins-pvc
+  namespace: middleware-test
+  labels:
+    app: liberty-mq-ivt
+spec:
+  accessModes:
+    - ReadWriteMany
+  storageClassName: manual-local-arm64
+  resources:
+    requests:
+      storage: 1Gi
