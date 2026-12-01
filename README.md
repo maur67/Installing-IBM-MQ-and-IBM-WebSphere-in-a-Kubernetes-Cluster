@@ -858,7 +858,11 @@ To expose the WebSphere Liberty HTTP service on the node interfaces and reach th
 kubectl port-forward --address 0.0.0.0 -n middleware-test svc/liberty-mq-ivt-svc 30980:9080
 
 # 2. Run the IVT test from the terminal while preserving session cookies
-curl -s -c /tmp/ivt_cookies.txt -b /tmp/ivt_cookies.txt   "http://$(minikube ip):30980/WMQ_JAKARTA_IVT/IVT?mqcf=IVTCF&dest=IVTQueue" |   sed -e 's/<[^>]*>/ /g' -e 's/[[:space:]]\+/ /g'
+curl -s -c /tmp/ivt_cookies.txt -b /tmp/ivt_cookies.txt   "http://$(minikube ip):30980/WMQ_JAKARTA_IVT/IVT?mqcf=IVTCF&dest=IVTQueue" |   awk '
+    /function openIVTmessage\(\)/ { skip=1; next }
+    skip && /^\}/ { skip=0; next }
+    !skip { print }
+  ' |   sed -e 's/<[^>]*>/ /g' -e 's/[[:space:]]\+/ /g'
 ```
 
 ---
