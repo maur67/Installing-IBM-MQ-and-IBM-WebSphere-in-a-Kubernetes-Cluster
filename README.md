@@ -1,4 +1,4 @@
-# 🇮🇹Installing IBM MQ 10.0.0.0 and IBM WebSphere Liberty in a Kubernetes Cluster (ARM64)
+# 🇮🇹 Installing IBM MQ 10.0.0.0 and IBM WebSphere Liberty in a Kubernetes Cluster (ARM64)
 
 **Operational guide for design, multi-stage builds (`linux/arm64`), NetworkPolicy, RBAC, health check probes, and diagnostics on Minikube**
 
