@@ -1,5 +1,7 @@
 # 🇮🇹 Installing IBM MQ 10.0.0.0 and IBM WebSphere Liberty in a Kubernetes Cluster (ARM64)
 
+![MQ Lib on K8s Cover](./assets/MQ-lib-k8s.jpg)
+
 **Operational guide for design, multi-stage builds (`linux/arm64`), NetworkPolicy, RBAC, health check probes, and diagnostics on Minikube**
 
 * **Author:** Maurizio Delle Fratte
